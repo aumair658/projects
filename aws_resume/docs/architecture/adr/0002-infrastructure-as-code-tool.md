@@ -1,5 +1,5 @@
 # 0002. IaC tool: Terraform
-Status: Accepted, amended by 0009 (proposed)
+Status: Accepted, amended by 0009 (approved)
 Date: 2026-10-23
 
 ## Context

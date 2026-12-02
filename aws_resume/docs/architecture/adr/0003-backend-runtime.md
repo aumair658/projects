@@ -1,5 +1,5 @@
 # 0003. Backend runtime: API Gateway HTTP API + Lambda (Python)
-Status: Accepted, amended by 0009 (proposed); API Gateway replaced by a Lambda Function URL behind CloudFront OAC (Option B) per 0010 (proposed). Routes: 0010 defines the only route, `POST /api/visits` with an empty body; the `GET /api/visits` read route below is dropped (0010 is the handler spec)
+Status: Accepted, amended by 0009 (approved); API Gateway replaced by a Lambda Function URL behind CloudFront OAC (Option B) per 0010 (approved). Routes: 0010 defines the only route, `POST /api/visits` with an empty body; the `GET /api/visits` read route below is dropped (0010 is the handler spec)
 Date: 2026-10-23
 
 ## Context

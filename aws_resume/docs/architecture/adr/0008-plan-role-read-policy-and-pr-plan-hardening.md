@@ -1,5 +1,5 @@
 # 0008. Plan role: custom read policy and PR plan hardening
-Status: Proposed
+Status: approved
 Date: 2026-11-30 (amended 2026-12-01 for the
 [ADR-0008–0010 security review](../../security/adr-0008-0010-review-2026-12-01.md):
 SEC-015 lock-free PR plans, SEC-014 simulator permission)

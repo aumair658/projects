@@ -1,5 +1,5 @@
 # 0006. CI authentication: GitHub OIDC, environment-pinned roles per pipeline
-Status: Accepted, amended by 0008, 0009 (both proposed)
+Status: Accepted, amended by 0008, 0009 (both approved)
 Date: 2026-10-23
 
 ## Context

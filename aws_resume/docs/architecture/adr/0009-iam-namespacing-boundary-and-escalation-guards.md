@@ -1,5 +1,5 @@
 # 0009. IAM namespacing, permissions boundary and escalation guards
-Status: Proposed
+Status: approved
 Date: 2026-11-30 (amended 2026-12-01 for the
 [ADR-0008–0010 security review](../../security/adr-0008-0010-review-2026-12-01.md):
 SEC-012 cost-escalation guards, SEC-014 test design)
@@ -26,7 +26,7 @@ found four gaps:
 3. **The boundary's content was never specified.** A boundary that allows
    `iam:*` or `sts:AssumeRole` contains nothing.
 4. **CloudFront, ACM and API Gateway use ID-based ARNs**, so name scoping
-   leaves them open across the whole account. (ADR-0010, proposed, removes
+   leaves them open across the whole account. (ADR-0010, approved, removes
    API Gateway from the stack; CloudFront and ACM remain.)
 
 The same "prefix covers the guardrails" problem also applies to
@@ -324,7 +324,7 @@ real test, so run each new deny once for real in Phase 2.
    ADR-0008).
 3. Weekly on a schedule, to catch console drift. A scheduled run has a
    `ref:refs/heads/main` subject, not `pull_request`. It needs the main-only
-   plan identity proposed under SEC-006, and stays manual until that exists.
+   plan identity approved under SEC-006, and stays manual until that exists.
 
 ## Consequences
 

@@ -1,5 +1,5 @@
 # 0007. Terraform remote state: dedicated S3 bucket with native locking
-Status: Accepted, amended by 0008, 0010 (both proposed)
+Status: Accepted, amended by 0008, 0010 (both approved)
 Date: 2026-10-23
 
 ## Context

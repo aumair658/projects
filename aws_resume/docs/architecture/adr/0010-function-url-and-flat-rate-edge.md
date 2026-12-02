@@ -1,5 +1,5 @@
 # 0010. Abuse cost ceiling: Function URL behind CloudFront OAC, reserved concurrency, CloudFront flat-rate Free plan
-Status: Proposed
+Status: approved
 Date: 2026-11-30 (rewritten 2026-11-30 for SEC-004 option (a); the earlier
 option (b) "automatic brake" draft was never accepted and is replaced;
 amended 2026-12-01 for the

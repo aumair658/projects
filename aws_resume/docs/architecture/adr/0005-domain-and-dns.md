@@ -1,5 +1,5 @@
 # 0005. Domain and DNS: Route 53 + ACM, custom domain
-Status: Accepted
+Status: Accepted, amended by 0010 (approved): wildcard `*.<domain>` alias → CloudFront, certificate covers `<domain>` + `*.<domain>`, alias records gated on the Free-plan subscription (0010 §2, §2a)
 Date: 2026-10-23
 
 ## Context

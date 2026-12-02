@@ -1,5 +1,5 @@
 # 0001. Static site hosting: private S3 + CloudFront with OAC
-Status: Accepted
+Status: Accepted, amended by 0010 (approved)
 Date: 2026-10-23
 
 ## Context

@@ -20,7 +20,7 @@ resource "aws_s3_bucket" "tf_state" {
 }
 
 # versioning enabled on purpose (ADR-0007, overview §4.5): state is critical, and versioning protects against accidental deletion or overwrites.
-resource "aws_s3_bucket_versioning" "aws_resume_tf_state" {
+resource "aws_s3_bucket_versioning" "s3_state_versioning" {
   bucket = aws_s3_bucket.tf_state.id
   versioning_configuration {
     status = "Enabled"
@@ -28,7 +28,10 @@ resource "aws_s3_bucket_versioning" "aws_resume_tf_state" {
 }
 
 # encryption enabled on purpose (ADR-0007, overview §4.5): state is critical, and encryption protects against accidental disclosure.
-resource "aws_s3_bucket_server_side_encryption_configuration" "aws_resume_tf_state" {
+# SSE-S3 on purpose (ADR-0007, overview §4.5): a customer-managed key costs
+# $1/month, state holds no secrets, and the plan role is denied kms:Decrypt (ADR-0008).
+#tfsec:ignore:aws-s3-encryption-customer-key
+resource "aws_s3_bucket_server_side_encryption_configuration" "s3_state_encryption" {
   bucket = aws_s3_bucket.tf_state.id
   rule {
     apply_server_side_encryption_by_default {
@@ -39,7 +42,7 @@ resource "aws_s3_bucket_server_side_encryption_configuration" "aws_resume_tf_sta
 
 # Public access block enabled on purpose (ADR-0007, overview §4.5): state is critical, and public access block protects against accidental disclosure.
 
-resource "aws_s3_bucket_public_access_block" "aws_resume_tf_state" {
+resource "aws_s3_bucket_public_access_block" "s3_state_public_access_block" {
   bucket = aws_s3_bucket.tf_state.id
 
   block_public_acls       = true
@@ -49,7 +52,7 @@ resource "aws_s3_bucket_public_access_block" "aws_resume_tf_state" {
 }
 
 # ownership controls enabled on purpose (ADR-0007, overview §4.5): state is critical, and ownership controls protects against accidental disclosure.
-resource "aws_s3_bucket_ownership_controls" "aws_resume_tf_state" {
+resource "aws_s3_bucket_ownership_controls" "s3_state_ownership_controls" {
   bucket = aws_s3_bucket.tf_state.id
 
   rule {

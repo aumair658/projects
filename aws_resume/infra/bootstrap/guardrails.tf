@@ -80,7 +80,10 @@ resource "aws_ce_cost_allocation_tag" "project" {
 
 # One place in the console to see every aws-resume resource (ADR-0002).
 resource "aws_resourcegroups_group" "project" {
-  name        = "${local.bootstrap_prefix}-all"
+  # Resource Groups rejects names starting with "aws" (reserved prefix), so
+  # this one resource can't follow the aws-resume-* convention. The "rg-"
+  # name still matches ADR-0009's *aws-resume-bootstrap-* deny pattern.
+  name        = "rg-${local.bootstrap_prefix}-all"
   description = "Every resource tagged Project aws-resume"
 
   resource_query {

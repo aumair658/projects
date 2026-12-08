@@ -81,7 +81,7 @@ resource "aws_ce_cost_allocation_tag" "project" {
 # One place in the console to see every aws-resume resource (ADR-0002).
 resource "aws_resourcegroups_group" "project" {
   name        = "${local.bootstrap_prefix}-all"
-  description = "Every resource tagged Project=aws-resume"
+  description = "Every resource tagged Project aws-resume"
 
   resource_query {
     query = jsonencode({

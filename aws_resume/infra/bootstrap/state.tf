@@ -10,12 +10,7 @@
 # items 1-4 (and uses a DynamoDB lock table, which you must NOT copy - see
 # the note at the bottom).
 #
-# TODO 1. Bucket: resource name `tf_state`, bucket name
-#         "aws-resume-tfstate-${local.account_id}" (account ID makes it
-#         globally unique). Add `lifecycle { prevent_destroy = true }`.
-#         Question to answer in your PR: why prevent_destroy here, and what
-#         would you have to do to delete it on purpose?
-
+# S3 state bucket to hold state for aws resume main stack. adr-0007 requires a dedicated bucket for each stack, so this is not shared with any other stack.
 resource "aws_s3_bucket" "tf_state" {
   bucket = "aws-resume-tfstate-${local.account_id}"  
  
@@ -24,8 +19,7 @@ resource "aws_s3_bucket" "tf_state" {
   }
 }
 
-# TODO 2. Versioning: enabled. (Every state write keeps the previous version,
-#         so a corrupted or bad state can be rolled back.)
+# versioning enabled on purpose (ADR-0007, overview §4.5): state is critical, and versioning protects against accidental deletion or overwrites.
 resource "aws_s3_bucket_versioning" "aws_resume_tf_state" {
   bucket = aws_s3_bucket.tf_state.id
   versioning_configuration {
@@ -33,11 +27,7 @@ resource "aws_s3_bucket_versioning" "aws_resume_tf_state" {
   }
 }
 
-# TODO 3. Default encryption: SSE-S3 (`sse_algorithm = "AES256"`). Not KMS -
-#         see overview.md §4.5 for why no customer-managed key.
-# SSE-S3 on purpose (ADR-0007, overview §4.5): a customer-managed key costs
-# $1/month, state holds no secrets, and the plan role is denied kms:Decrypt (ADR-0008).
-#tfsec:ignore:aws-s3-encryption-customer-key
+# encryption enabled on purpose (ADR-0007, overview §4.5): state is critical, and encryption protects against accidental disclosure.
 resource "aws_s3_bucket_server_side_encryption_configuration" "aws_resume_tf_state" {
   bucket = aws_s3_bucket.tf_state.id
   rule {
@@ -47,7 +37,7 @@ resource "aws_s3_bucket_server_side_encryption_configuration" "aws_resume_tf_sta
   }
 }
 
-# TODO 4. Public access block: all four flags true.
+# Public access block enabled on purpose (ADR-0007, overview §4.5): state is critical, and public access block protects against accidental disclosure.
 
 resource "aws_s3_bucket_public_access_block" "aws_resume_tf_state" {
   bucket = aws_s3_bucket.tf_state.id
@@ -57,9 +47,8 @@ resource "aws_s3_bucket_public_access_block" "aws_resume_tf_state" {
   ignore_public_acls      = true
   restrict_public_buckets = true
 }
-#
-# TODO 5. Object ownership: `BucketOwnerEnforced` (aws_s3_bucket_ownership_controls).
-#         This turns ACLs off entirely, so access is decided only by policies.
+
+# ownership controls enabled on purpose (ADR-0007, overview §4.5): state is critical, and ownership controls protects against accidental disclosure.
 resource "aws_s3_bucket_ownership_controls" "aws_resume_tf_state" {
   bucket = aws_s3_bucket.tf_state.id
 
@@ -68,12 +57,10 @@ resource "aws_s3_bucket_ownership_controls" "aws_resume_tf_state" {
   }
 }
 
-# TODO 6. Lifecycle configuration with two rules:
+# Lifecycle configuration with two rules:
 #         a) expire NONCURRENT versions after 90 days (current state is never
 #            expired - only old versions);
-#         b) abort incomplete multipart uploads after 7 days.
-#         Hint: each rule needs `filter {}` (an empty filter = whole bucket)
-#         and `status = "Enabled"`.
+#         b) abort incomplete multipart uploads after 7 days 
 resource "aws_s3_bucket_lifecycle_configuration" "s3_state_lifecycle_noncurrent" {
   bucket = aws_s3_bucket.tf_state.id
 
@@ -107,11 +94,7 @@ resource "aws_s3_bucket_lifecycle_configuration" "s3_state_lifecycle_multipart" 
 }
 
 
-# TODO 7. Bucket policy that DENIES any request not using TLS:
-#         Effect Deny, Principal "*", Action "s3:*", Resource = the bucket ARN
-#         AND "<bucket ARN>/*", Condition Bool aws:SecureTransport = "false".
-#         Write it with a `data "aws_iam_policy_document"` and attach with
-#         `aws_s3_bucket_policy`.
+# TODO 7. Bucket policy that DENIES any request not using TLS. as per adr-0007, overview §4.5, this is a hardening measure to protect the state bucket from disclosure. The policy should deny any request that does not use secure transport (TLS).
 #         (Restricting object access to only the CI roles - SEC-008 - comes
 #         in step 2b, once those roles exist.)
 data "aws_iam_policy_document" "s3_state_policy" {

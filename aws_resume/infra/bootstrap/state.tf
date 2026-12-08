@@ -64,7 +64,7 @@ resource "aws_s3_bucket_ownership_controls" "s3_state_ownership_controls" {
 #         a) expire NONCURRENT versions after 90 days (current state is never
 #            expired - only old versions);
 #         b) abort incomplete multipart uploads after 7 days 
-resource "aws_s3_bucket_lifecycle_configuration" "s3_state_lifecycle_noncurrent" {
+resource "aws_s3_bucket_lifecycle_configuration" "s3_state_lifecycle" {
   bucket = aws_s3_bucket.tf_state.id
 
   rule {
@@ -78,10 +78,6 @@ resource "aws_s3_bucket_lifecycle_configuration" "s3_state_lifecycle_noncurrent"
 
     status = "Enabled"
   }
-}
-
-resource "aws_s3_bucket_lifecycle_configuration" "s3_state_lifecycle_multipart" {
-  bucket = aws_s3_bucket.tf_state.id
 
   rule {
     id = "abort-incomplete-multipart-uploads"
@@ -94,8 +90,8 @@ resource "aws_s3_bucket_lifecycle_configuration" "s3_state_lifecycle_multipart" 
 
     status = "Enabled"
   }
-}
 
+}
 
 # TODO 7. Bucket policy that DENIES any request not using TLS. as per adr-0007, overview §4.5, this is a hardening measure to protect the state bucket from disclosure. The policy should deny any request that does not use secure transport (TLS).
 #         (Restricting object access to only the CI roles - SEC-008 - comes

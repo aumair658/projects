@@ -12,8 +12,8 @@
 #
 # S3 state bucket to hold state for aws resume main stack. adr-0007 requires a dedicated bucket for each stack, so this is not shared with any other stack.
 resource "aws_s3_bucket" "tf_state" {
-  bucket = "aws-resume-tfstate-${local.account_id}"  
- 
+  bucket = "aws-resume-tfstate-${local.account_id}"
+
   lifecycle {
     prevent_destroy = true
   }

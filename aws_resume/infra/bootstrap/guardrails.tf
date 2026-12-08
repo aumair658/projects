@@ -57,7 +57,7 @@ resource "aws_sns_topic_subscription" "billing_alerts_email" {
 
 resource "aws_cloudwatch_metric_alarm" "billing" {
   alarm_name          = "${local.bootstrap_prefix}-billing"
-  alarm_description   = "Account-wide estimated charges above $${var.billing_alarm_threshold_usd} this month. Check Cost Explorer (filter Project=aws-resume) and the abuse runbook."
+  alarm_description   = "Account-wide estimated charges above ${var.billing_alarm_threshold_usd} USD this month. Check Cost Explorer (filter Project=aws-resume) and the abuse runbook."
   namespace           = "AWS/Billing"
   metric_name         = "EstimatedCharges"
   dimensions          = { Currency = "USD" }

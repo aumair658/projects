@@ -17,13 +17,8 @@
 #         would you have to do to delete it on purpose?
 
 resource "aws_s3_bucket" "tf_state" {
-  bucket = "aws-resume-tfstate-${local.account_id}"
-
-  tags = {
-    Name        = "Terraform State Bucket"
-    Environment = "dv"
-    project     = "aws-resume"
-  }
+  bucket = "aws-resume-tfstate-${local.account_id}"  
+ 
   lifecycle {
     prevent_destroy = true
   }
@@ -69,7 +64,7 @@ resource "aws_s3_bucket_ownership_controls" "aws_resume_tf_state" {
   bucket = aws_s3_bucket.tf_state.id
 
   rule {
-    object_ownership = "BucketOwnerPreferred"
+    object_ownership = "BucketOwnerEnforced"
   }
 }
 
@@ -79,16 +74,32 @@ resource "aws_s3_bucket_ownership_controls" "aws_resume_tf_state" {
 #         b) abort incomplete multipart uploads after 7 days.
 #         Hint: each rule needs `filter {}` (an empty filter = whole bucket)
 #         and `status = "Enabled"`.
-resource "aws_s3_bucket_lifecycle_configuration" "aws_resume_tf_state" {
+resource "aws_s3_bucket_lifecycle_configuration" "s3_state_lifecycle_noncurrent" {
   bucket = aws_s3_bucket.tf_state.id
 
   rule {
-    id = "rule-1"
+    id = "noncurrent-expiration"
 
     filter {}
 
     noncurrent_version_expiration {
       noncurrent_days = 90
+    }
+
+    status = "Enabled"
+  }
+}
+
+resource "aws_s3_bucket_lifecycle_configuration" "s3_state_lifecycle_multipart" {
+  bucket = aws_s3_bucket.tf_state.id
+
+  rule {
+    id = "abort-incomplete-multipart-uploads"
+
+    filter {}
+
+    abort_incomplete_multipart_upload {
+      days_after_initiation = 7
     }
 
     status = "Enabled"
@@ -105,7 +116,7 @@ resource "aws_s3_bucket_lifecycle_configuration" "aws_resume_tf_state" {
 #         in step 2b, once those roles exist.)
 data "aws_iam_policy_document" "s3_state_policy" {
   statement {
-    sid    = "AllowS3Read"
+    sid    = "DenyInsecureTransport"
     effect = "Deny"
 
     principals {
@@ -127,7 +138,7 @@ data "aws_iam_policy_document" "s3_state_policy" {
   }
 }
 
-resource "aws_s3_bucket_policy" "attach_policy" {
+resource "aws_s3_bucket_policy" "s3_state_policy_attachment" {
   bucket = aws_s3_bucket.tf_state.id
   policy = data.aws_iam_policy_document.s3_state_policy.json
 }

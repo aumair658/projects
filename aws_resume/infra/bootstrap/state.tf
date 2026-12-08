@@ -24,9 +24,9 @@ resource "aws_s3_bucket" "tf_state" {
     Environment = "dv"
     project     = "aws-resume"
   }
-  lifecycle { 
-    prevent_destroy = true 
-    }
+  lifecycle {
+    prevent_destroy = true
+  }
 }
 
 # TODO 2. Versioning: enabled. (Every state write keeps the previous version,
@@ -100,11 +100,11 @@ resource "aws_s3_bucket_lifecycle_configuration" "aws_resume_tf_state" {
 #         `aws_s3_bucket_policy`.
 #         (Restricting object access to only the CI roles - SEC-008 - comes
 #         in step 2b, once those roles exist.)
-data "aws_iam_policy_document" "s3_read" {
+data "aws_iam_policy_document" "s3_state_policy" {
   statement {
-    sid     = "AllowS3Read"
-    effect  = "Deny"
-    
+    sid    = "AllowS3Read"
+    effect = "Deny"
+
     principals {
       type        = "*"
       identifiers = ["*"]
@@ -126,7 +126,7 @@ data "aws_iam_policy_document" "s3_read" {
 
 resource "aws_s3_bucket_policy" "attach_policy" {
   bucket = aws_s3_bucket.tf_state.id
-  policy = data.aws_iam_policy_document.s3_policy.json
+  policy = data.aws_iam_policy_document.s3_state_policy.json
 }
 # NOT wanted: a DynamoDB lock table. ADR-0007 uses S3-native locking
 # (`use_lockfile = true` in the main stack's backend), which writes a

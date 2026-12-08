@@ -40,6 +40,9 @@ resource "aws_s3_bucket_versioning" "aws_resume_tf_state" {
 
 # TODO 3. Default encryption: SSE-S3 (`sse_algorithm = "AES256"`). Not KMS -
 #         see overview.md §4.5 for why no customer-managed key.
+# SSE-S3 on purpose (ADR-0007, overview §4.5): a customer-managed key costs
+# $1/month, state holds no secrets, and the plan role is denied kms:Decrypt (ADR-0008).
+#tfsec:ignore:aws-s3-encryption-customer-key
 resource "aws_s3_bucket_server_side_encryption_configuration" "aws_resume_tf_state" {
   bucket = aws_s3_bucket.tf_state.id
   rule {

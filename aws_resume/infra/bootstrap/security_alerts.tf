@@ -141,10 +141,7 @@ resource "aws_cloudwatch_event_target" "security" {
   arn       = aws_sns_topic.security_alerts.arn
 }
 
-# -----------------------------------------------------------------------------
-# Root sign-in alert - YOUR PART (small exercise)
-# -----------------------------------------------------------------------------
-#
+
 # Root should almost never sign in now (SSO is the daily login), so any root
 # console sign-in deserves an email.
 #
@@ -167,7 +164,3 @@ resource "aws_cloudwatch_event_target" "root_signin" {
   arn       = aws_sns_topic.security_alerts.arn
 }
 
-#         Hint: compare with the patterns above - this one filters on
-#         detail-type and a nested field instead of eventName. The name
-#         must start with the bootstrap prefix, or the topic policy won't
-#         let it publish. Why?

@@ -155,7 +155,25 @@ resource "aws_cloudwatch_event_target" "security" {
 #           - detail.userIdentity.type "Root"
 #         and an aws_cloudwatch_event_target sending it to
 #         aws_sns_topic.security_alerts.
-#
+resource "aws_cloudwatch_event_rule" "root_signin" {
+  name          = "${local.bootstrap_prefix}-root-signin"
+  description   = "Alert on root console sign-in"
+  event_pattern = jsonencode({
+    "detail-type" = ["AWS Console Sign In via CloudTrail"]
+    "detail" = {
+      "userIdentity" = {
+        "type" = ["Root"]
+      }
+    }
+  })
+}
+
+resource "aws_cloudwatch_event_target" "root_signin" {
+  rule      = aws_cloudwatch_event_rule.root_signin.name
+  target_id = "email"
+  arn       = aws_sns_topic.security_alerts.arn
+}
+
 #         Hint: compare with the patterns above - this one filters on
 #         detail-type and a nested field instead of eventName. The name
 #         must start with the bootstrap prefix, or the topic policy won't

@@ -34,18 +34,3 @@ terraform {
     use_lockfile = true
   }
 }
-
-
-
-  # Then migrate: `terraform init -migrate-state` (answer "yes" to copying
-  # the existing state). Don't delete the local terraform.tfstate until we've
-  # checked the remote copy together.
-  #
-  # Questions for the PR description:
-  #   - The CI roles (2b) will be allowed to read/write state in this bucket.
-  #     What stops a compromised pipeline from editing bootstrap's state, and
-  #     what would it gain if it could? (Hint: overview.md, the apply role's
-  #     "State read/write (main key only ...)".)
-  #   - If the account were wiped and you rebuilt from scratch, this backend
-  #     block points at a bucket that doesn't exist yet. What would you do?
-

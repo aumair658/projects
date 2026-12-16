@@ -10,8 +10,19 @@ terraform {
     }
   }
 
-  # Intentionally LOCAL state. Bootstrap creates the remote-state bucket
-  # itself, so it can't store its own state there before it exists.
-  # Run by hand with admin (SSO) credentials, never from CI. The state file
-  # is gitignored - keep a copy somewhere safe (see README.md).
+  # Bootstrap creates the state bucket, so its FIRST apply has to use local
+  # state. Now that the bucket exists, bootstrap's own state moves into it:
+  # bucket versioning then keeps every past state automatically, replacing
+  # the manual copy after each apply. Still run by hand with admin (SSO)
+  # credentials, never from CI.
+  #
+
+
+  backend "s3" {
+    bucket       = "aws-resume-tfstate-369634474910"
+    key          = "aws_resume/bootstrap/terraform.tfstate"
+    region       = "us-east-1"
+    encrypt      = true
+    use_lockfile = true
+  }
 }

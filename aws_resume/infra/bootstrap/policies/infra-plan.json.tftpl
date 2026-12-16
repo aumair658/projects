@@ -1,0 +1,173 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "StateRead",
+      "Effect": "Allow",
+      "Action": "s3:GetObject",
+      "Resource": "arn:aws:s3:::${state_bucket}/${state_key}"
+    },
+    {
+      "Sid": "StateList",
+      "Effect": "Allow",
+      "Action": "s3:ListBucket",
+      "Resource": "arn:aws:s3:::${state_bucket}",
+      "Condition": { "StringLike": { "s3:prefix": "${state_key}*" } }
+    },
+    {
+      "Sid": "BucketConfigRead",
+      "Effect": "Allow",
+      "Action": [
+        "s3:GetBucketPolicy", "s3:GetBucketAcl", "s3:GetBucketCORS", "s3:GetBucketWebsite",
+        "s3:GetBucketVersioning", "s3:GetBucketLogging", "s3:GetBucketTagging",
+        "s3:GetBucketOwnershipControls", "s3:GetBucketPublicAccessBlock",
+        "s3:GetBucketObjectLockConfiguration", "s3:GetBucketRequestPayment",
+        "s3:GetAccelerateConfiguration", "s3:GetEncryptionConfiguration",
+        "s3:GetLifecycleConfiguration", "s3:GetReplicationConfiguration", "s3:ListBucket"
+      ],
+      "Resource": "arn:aws:s3:::aws-resume-*"
+    },
+    {
+      "Sid": "EdgeConfigRead",
+      "Effect": "Allow",
+      "Action": [
+        "cloudfront:Get*", "cloudfront:List*", "cloudfront:DescribeFunction",
+        "acm:DescribeCertificate", "acm:ListCertificates", "acm:ListTagsForCertificate", "acm:GetCertificate",
+        "route53:Get*", "route53:List*"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Sid": "WafRead",
+      "Effect": "Allow",
+      "Action": ["wafv2:GetWebACL", "wafv2:ListTagsForResource", "wafv2:GetWebACLForResource"],
+      "Resource": [
+        "arn:aws:wafv2:${region}:${account_id}:global/webacl/aws-resume-*/*",
+        "arn:aws:cloudfront::${account_id}:distribution/*"
+      ]
+    },
+    {
+      "Sid": "LambdaConfigRead",
+      "Effect": "Allow",
+      "Action": [
+        "lambda:GetFunction", "lambda:GetFunctionConfiguration", "lambda:GetPolicy",
+        "lambda:GetAlias", "lambda:ListAliases", "lambda:ListVersionsByFunction",
+        "lambda:GetFunctionConcurrency", "lambda:GetFunctionCodeSigningConfig",
+        "lambda:GetFunctionUrlConfig", "lambda:ListTags"
+      ],
+      "Resource": "arn:aws:lambda:${region}:${account_id}:function:aws-resume-*"
+    },
+    {
+      "Sid": "DynamoConfigRead",
+      "Effect": "Allow",
+      "Action": [
+        "dynamodb:DescribeTable", "dynamodb:DescribeContinuousBackups",
+        "dynamodb:DescribeTimeToLive", "dynamodb:ListTagsOfResource"
+      ],
+      "Resource": "arn:aws:dynamodb:${region}:${account_id}:table/aws-resume-*"
+    },
+    {
+      "Sid": "AppRoleRead",
+      "Effect": "Allow",
+      "Action": [
+        "iam:GetRole", "iam:GetRolePolicy", "iam:ListRolePolicies",
+        "iam:ListAttachedRolePolicies", "iam:ListRoleTags"
+      ],
+      "Resource": "arn:aws:iam::${account_id}:role/aws-resume-app/*"
+    },
+    {
+      "Sid": "EscalationTestsCustom",
+      "Effect": "Allow",
+      "Action": "iam:SimulateCustomPolicy",
+      "Resource": "*"
+    },
+    {
+      "Sid": "EscalationTestsPrincipal",
+      "Effect": "Allow",
+      "Action": ["iam:SimulatePrincipalPolicy", "iam:GetContextKeysForPrincipalPolicy"],
+      "Resource": [
+        "arn:aws:iam::${account_id}:role/aws-resume-ci/*",
+        "arn:aws:iam::${account_id}:role/aws-resume-app/*"
+      ]
+    },
+    {
+      "Sid": "LogsConfigRead",
+      "Effect": "Allow",
+      "Action": [
+        "logs:DescribeLogGroups", "logs:ListTagsForResource", "logs:ListTagsLogGroup",
+        "logs:DescribeResourcePolicies", "logs:DescribeMetricFilters",
+        "logs:GetDelivery*", "logs:DescribeDeliver*"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Sid": "AlertsConfigRead",
+      "Effect": "Allow",
+      "Action": [
+        "sns:GetTopicAttributes", "sns:ListTagsForResource",
+        "sns:GetSubscriptionAttributes", "sns:ListSubscriptionsByTopic",
+        "cloudwatch:DescribeAlarms", "cloudwatch:ListTagsForResource"
+      ],
+      "Resource": [
+        "arn:aws:sns:${region}:${account_id}:aws-resume-*",
+        "arn:aws:cloudwatch:${region}:${account_id}:alarm:aws-resume-*"
+      ]
+    },
+    {
+      "Sid": "DenySecrets",
+      "Effect": "Deny",
+      "Action": [
+        "ssm:GetParameter*", "secretsmanager:GetSecretValue", "secretsmanager:BatchGetSecretValue",
+        "kms:Decrypt", "kms:GenerateDataKey*", "acm:ExportCertificate"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Sid": "DenyOtherObjects",
+      "Effect": "Deny",
+      "Action": "s3:GetObject*",
+      "NotResource": "arn:aws:s3:::${state_bucket}/${state_key}"
+    },
+    {
+      "Sid": "DenyAnyS3Write",
+      "Effect": "Deny",
+      "Action": [
+        "s3:PutObject*", "s3:DeleteObject*", "s3:RestoreObject"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Sid": "DenyLogContents",
+      "Effect": "Deny",
+      "Action": [
+        "logs:GetLogEvents", "logs:FilterLogEvents", "logs:StartQuery", "logs:GetQueryResults",
+        "logs:StartLiveTail", "logs:GetLogRecord", "logs:Unmask"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Sid": "DenySiblingCode",
+      "Effect": "Deny",
+      "Action": ["lambda:GetFunction", "lambda:GetLayerVersion"],
+      "NotResource": "arn:aws:lambda:${region}:${account_id}:function:aws-resume-*"
+    },
+    {
+      "Sid": "DenyApiKeys",
+      "Effect": "Deny",
+      "Action": "apigateway:GET",
+      "Resource": [
+        "arn:aws:apigateway:${region}::/apikeys",
+        "arn:aws:apigateway:${region}::/apikeys/*"
+      ]
+    },
+    {
+      "Sid": "DenyTableData",
+      "Effect": "Deny",
+      "Action": [
+        "dynamodb:GetItem", "dynamodb:Query", "dynamodb:Scan",
+        "dynamodb:BatchGetItem", "dynamodb:ExportTableToPointInTime"
+      ],
+      "Resource": "*"
+    }
+  ]
+}

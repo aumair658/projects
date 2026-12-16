@@ -1,0 +1,161 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "DenyCiNamespaceAndOidc",
+      "Effect": "Deny",
+      "Action": "iam:*",
+      "Resource": [
+        "arn:aws:iam::${account_id}:role/aws-resume-ci/*",
+        "arn:aws:iam::${account_id}:policy/aws-resume-ci/*",
+        "${oidc_provider_arn}"
+      ]
+    },
+    {
+      "Sid": "DenyManagedPolicyWrites",
+      "Effect": "Deny",
+      "Action": [
+        "iam:CreatePolicy",
+        "iam:CreatePolicyVersion",
+        "iam:SetDefaultPolicyVersion",
+        "iam:DeletePolicyVersion",
+        "iam:AttachRolePolicy",
+        "iam:AttachUserPolicy",
+        "iam:AttachGroupPolicy"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Sid": "DenyBoundaryRemoval",
+      "Effect": "Deny",
+      "Action": "iam:DeleteRolePermissionsBoundary",
+      "Resource": "*"
+    },
+    {
+      "Sid": "DenyRoleWithoutBoundary",
+      "Effect": "Deny",
+      "Action": ["iam:CreateRole", "iam:PutRolePolicy", "iam:PutRolePermissionsBoundary"],
+      "Resource": "*",
+      "Condition": {
+        "StringNotEquals": { "iam:PermissionsBoundary": "${boundary_arn}" }
+      }
+    },
+    {
+      "Sid": "DenyTrustChangeOutsideApp",
+      "Effect": "Deny",
+      "Action": "iam:UpdateAssumeRolePolicy",
+      "NotResource": "arn:aws:iam::${account_id}:role/aws-resume-app/*"
+    },
+    {
+      "Sid": "DenyPassRoleOutsideApp",
+      "Effect": "Deny",
+      "Action": "iam:PassRole",
+      "NotResource": "arn:aws:iam::${account_id}:role/aws-resume-app/*"
+    },
+    {
+      "Sid": "DenyPassRoleToOtherServices",
+      "Effect": "Deny",
+      "Action": "iam:PassRole",
+      "Resource": "*",
+      "Condition": {
+        "StringNotEquals": { "iam:PassedToService": "lambda.amazonaws.com" }
+      }
+    },
+    {
+      "Sid": "DenyHumansKeysFederation",
+      "Effect": "Deny",
+      "Action": [
+        "iam:*User*",
+        "iam:*Group*",
+        "iam:*AccessKey*",
+        "iam:*LoginProfile*",
+        "iam:*ServiceSpecificCredential*",
+        "iam:*SAMLProvider*",
+        "iam:*OpenIDConnectProvider*"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Sid": "DenyRoleChaining",
+      "Effect": "Deny",
+      "Action": "sts:AssumeRole",
+      "Resource": "*"
+    },
+    {
+      "Sid": "DenyGuardrailTampering",
+      "Effect": "Deny",
+      "Action": [
+        "budgets:*",
+        "cloudtrail:StopLogging",
+        "cloudtrail:DeleteTrail",
+        "cloudtrail:UpdateTrail",
+        "cloudtrail:PutEventSelectors",
+        "organizations:*",
+        "account:*",
+        "pricingplanmanager:*"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Sid": "DenyPublicFunctionUrl",
+      "Effect": "Deny",
+      "Action": ["lambda:CreateFunctionUrlConfig", "lambda:UpdateFunctionUrlConfig"],
+      "Resource": "*",
+      "Condition": {
+        "StringNotEquals": { "lambda:FunctionUrlAuthType": "AWS_IAM" }
+      }
+    },
+    {
+      "Sid": "DenyInvokeGrantsExceptCloudFront",
+      "Effect": "Deny",
+      "Action": "lambda:AddPermission",
+      "Resource": "*",
+      "Condition": {
+        "StringNotEquals": { "lambda:Principal": "cloudfront.amazonaws.com" }
+      }
+    },
+    {
+      "Sid": "DenyRemoveConcurrencyCap",
+      "Effect": "Deny",
+      "Action": "lambda:DeleteFunctionConcurrency",
+      "Resource": "arn:aws:lambda:${region}:${account_id}:function:aws-resume-*"
+    },
+    {
+      "Sid": "DenyLambdaAtEdge",
+      "Effect": "Deny",
+      "Action": "lambda:EnableReplication*",
+      "Resource": "*"
+    },
+    {
+      "Sid": "DenyBootstrapOwned",
+      "Effect": "Deny",
+      "Action": "*",
+      "Resource": "arn:aws:*:*:*:*aws-resume-bootstrap-*"
+    },
+    {
+      "Sid": "DenyUntaggedEdgeCreate",
+      "Effect": "Deny",
+      "Action": [
+        "cloudfront:CreateDistribution",
+        "wafv2:CreateWebACL"
+      ],
+      "Resource": "*",
+      "Condition": {
+        "StringNotEquals": { "aws:RequestTag/Project": "aws-resume" }
+      }
+    },
+    {
+      "Sid": "DenyProjectTagRemoval",
+      "Effect": "Deny",
+      "Action": [
+        "cloudfront:UntagResource",
+        "acm:RemoveTagsFromCertificate",
+        "wafv2:UntagResource"
+      ],
+      "Resource": "*",
+      "Condition": {
+        "ForAnyValue:StringEquals": { "aws:TagKeys": "Project" }
+      }
+    }
+  ]
+}

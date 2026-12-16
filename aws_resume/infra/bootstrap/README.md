@@ -2,7 +2,8 @@
 
 The resources that have to exist before CI can run, and that CI must never
 be able to change. Run by hand with admin SSO credentials, never from CI.
-Local state, gitignored. Design: ADR-0007 (state, budget), ADR-0002 (tags),
+State lives in the state bucket it creates (key
+`aws_resume/bootstrap/terraform.tfstate`). Design: ADR-0007 (state, budget), ADR-0002 (tags),
 ADR-0010 (billing alarm). Everything here is named `aws-resume-bootstrap-*`
 or `aws-resume-tfstate-*`.
 
@@ -43,6 +44,14 @@ terraform apply
 billing data, run `terraform apply -var activate_cost_allocation_tag=true`
 (or add it to `terraform.tfvars`).
 
-**Keep the state file safe:** `terraform.tfstate` here is the only record of
-these resources. Back it up somewhere outside the repo (e.g. a private
-location you control) after each apply.
+**State and backups:** state is in S3 (`backend "s3"` in `versions.tf`), so
+there's nothing to copy by hand: bucket versioning keeps every previous state
+for 90 days, and `use_lockfile` stops two runs overlapping. CI roles must only
+ever get the `aws_resume/main/*` key (2b), never this one.
+
+**Rebuilding from scratch** (bucket gone, e.g. a new account): the backend
+points at a bucket that doesn't exist yet, and any old state is meaningless
+because the resources it describes are gone. So: comment out the `backend`
+block → `terraform init && terraform apply` (local state creates the bucket)
+→ uncomment it → `terraform init -migrate-state`.
+

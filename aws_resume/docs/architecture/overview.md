@@ -380,7 +380,7 @@ aws_resume/
   PLAN.md
   docs/architecture/          # this doc + adr/
   infra/
-    bootstrap/                # local state, run once by hand (state bucket, OIDC roles, boundary, budget, alert topics)
+    bootstrap/                # run by hand, state in its own bucket (state bucket, OIDC roles, boundary, budget, alerts)
     edge-plan/                # admin-run: CloudFront Free-plan subscription only (state key aws_resume/edge-plan/terraform.tfstate)
     *.tf                      # main stack (remote state), modules/ as needed
   backend/                    # Lambda source + tests

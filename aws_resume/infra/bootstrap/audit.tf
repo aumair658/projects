@@ -30,7 +30,7 @@ resource "aws_cloudtrail" "main" {
   include_global_service_events = true # IAM, STS, CloudFront: logged in us-east-1
   enable_log_file_validation    = true
 
-  depends_on = [aws_s3_bucket_policy.trail_logs_policy]
+  depends_on = [aws_s3_bucket_policy.trail_logs]
 }
 
 # Finds resources shared outside the account (public buckets, roles
@@ -40,9 +40,7 @@ resource "aws_accessanalyzer_analyzer" "account" {
   type          = "ACCOUNT"
 }
 
-# -----------------------------------------------------------------------------
-# CloudTrail log bucket - YOUR PART (pair-programming exercise)
-# -----------------------------------------------------------------------------
+
 #
 # Mostly the same shape as the state bucket you wrote in state.tf, plus one
 # new concept: a bucket policy that lets an AWS *service* (CloudTrail) write
@@ -59,7 +57,7 @@ resource "aws_s3_bucket" "trail_logs" {
 
 
 
-resource "aws_s3_bucket_versioning" "trail_logs_versioning" {
+resource "aws_s3_bucket_versioning" "trail_logs" {
   bucket = aws_s3_bucket.trail_logs.id
   versioning_configuration {
     status = "Enabled"
@@ -97,7 +95,7 @@ resource "aws_s3_bucket_lifecycle_configuration" "trail_logs_lifecycle" {
   bucket = aws_s3_bucket.trail_logs.id
 
   # Ensure versioning is enabled before applying noncurrent rules
-  depends_on = [aws_s3_bucket_versioning.trail_logs_versioning]
+  depends_on = [aws_s3_bucket_versioning.trail_logs]
 
   rule {
     id = "noncurrent-expiration"
@@ -126,7 +124,7 @@ resource "aws_s3_bucket_lifecycle_configuration" "trail_logs_lifecycle" {
 }
 
 
-data "aws_iam_policy_document" "trail_logs_policy" {
+data "aws_iam_policy_document" "trail_logs" {
   statement {
     sid    = "AWSCloudTrailAclCheck"
     effect = "Allow"
@@ -210,8 +208,8 @@ data "aws_iam_policy_document" "trail_logs_policy" {
   }
 }
 
-resource "aws_s3_bucket_policy" "trail_logs_policy" {
+resource "aws_s3_bucket_policy" "trail_logs" {
   bucket = aws_s3_bucket.trail_logs.id
-  policy = data.aws_iam_policy_document.trail_logs_policy.json
+  policy = data.aws_iam_policy_document.trail_logs.json
 }
 

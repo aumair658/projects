@@ -185,13 +185,7 @@ resource "aws_iam_role_policy" "infra_apply_guards" {
 #      Then ask yourself: does d) on its own stop the role from reading
 #      aws_resume/bootstrap/terraform.tfstate? (GetObject is in the
 #      NotAction list...) If not, what does? Answer in the PR.
-#
-# Questions for the PR description:
-#   1. Why does s3:ListBucket take the bucket ARN while GetObject takes an
-#      object ARN?
-#   2. The question at the end of d).
-#   3. Why an explicit Deny in d) when the role has no Allow for, say,
-#      s3:PutBucketPolicy anyway? (Hint: ADR-0009 §6, "explicitDeny".)
+
 resource "aws_iam_role_policy" "infra_apply_state" {
   name   = "aws-resume-infra-apply-state"
   role   = aws_iam_role.infra_apply.id

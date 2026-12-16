@@ -130,7 +130,16 @@
       "Sid": "DenyBootstrapOwned",
       "Effect": "Deny",
       "Action": "*",
-      "Resource": "arn:aws:*:*:*:*aws-resume-bootstrap-*"
+      "Resource": [
+        "arn:aws:s3:::aws-resume-bootstrap-*",
+        "arn:aws:sns:*:${account_id}:aws-resume-bootstrap-*",
+        "arn:aws:events:*:${account_id}:rule/aws-resume-bootstrap-*",
+        "arn:aws:cloudtrail:*:${account_id}:trail/aws-resume-bootstrap-*",
+        "arn:aws:access-analyzer:*:${account_id}:analyzer/aws-resume-bootstrap-*",
+        "arn:aws:cloudwatch:*:${account_id}:alarm:aws-resume-bootstrap-*",
+        "arn:aws:budgets::${account_id}:budget/aws-resume-bootstrap-*",
+        "arn:aws:resource-groups:*:${account_id}:group/*aws-resume-bootstrap-*"
+      ]
     },
     {
       "Sid": "DenyUntaggedEdgeCreate",

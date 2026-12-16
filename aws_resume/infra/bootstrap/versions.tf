@@ -16,15 +16,7 @@ terraform {
   # the manual copy after each apply. Still run by hand with admin (SSO)
   # credentials, never from CI.
   #
-  # TODO (yours). Add a `backend "s3"` block here:
-  #   - bucket:       the state bucket you created in state.tf (literal name;
-  #                   backend blocks can't use variables or locals - why?)
-  #   - key:          "aws_resume/bootstrap/terraform.tfstate"
-  #                   (matches the edge-plan key style in PLAN.md; the main
-  #                   stack will get aws_resume/main/terraform.tfstate)
-  #   - region:       us-east-1
-  #   - encrypt:      true
-  #   - use_lockfile: true   (S3-native locking, ADR-0007)
+
 
   backend "s3" {
     bucket       = "aws-resume-tfstate-369634474910"

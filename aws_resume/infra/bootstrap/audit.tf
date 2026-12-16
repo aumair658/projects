@@ -48,9 +48,7 @@ resource "aws_accessanalyzer_analyzer" "account" {
 # new concept: a bucket policy that lets an AWS *service* (CloudTrail) write
 # to it, pinned to exactly one trail. Delete each TODO as you go.
 #
-# TODO 1. Bucket: resource name `trail_logs`, bucket name
-#         "${local.bootstrap_prefix}-trail-${local.account_id}",
-#         `prevent_destroy = true`. No tags block (default_tags covers it).
+
 resource "aws_s3_bucket" "trail_logs" {
   bucket = "${local.bootstrap_prefix}-trail-${local.account_id}"
 
@@ -60,23 +58,41 @@ resource "aws_s3_bucket" "trail_logs" {
 }
 
 
-# TODO 2. Versioning enabled, SSE-S3 (with the same #tfsec:ignore comment +
-#         reason you used in state.tf), all four public access block flags,
-#         ownership `BucketOwnerEnforced`.
-#         (Same as state.tf - copy your own work, keep resource names
-#         consistent, e.g. `trail_logs`.)
-#tfsec:ignore:aws-s3-encryption-customer-key
+
 resource "aws_s3_bucket_versioning" "trail_logs_versioning" {
   bucket = aws_s3_bucket.trail_logs.id
   versioning_configuration {
     status = "Enabled"
   }
 }
+#tfsec:ignore:aws-s3-encryption-customer-key
+resource "aws_s3_bucket_server_side_encryption_configuration" "s3_trail_logs_encryption" {
+  bucket = aws_s3_bucket.trail_logs.id
+  rule {
+    apply_server_side_encryption_by_default {
+      sse_algorithm = "AES256"
+    }
+  }
+}
 
-# TODO 3. ONE lifecycle configuration with two rules (remember the lesson
-#         from the state bucket: one resource, several `rule` blocks):
-#         a) expire current log objects after 365 days;
-#         b) expire noncurrent versions after 30 days.
+resource "aws_s3_bucket_public_access_block" "s3_trail_logs_public_access_block" {
+  bucket = aws_s3_bucket.trail_logs.id
+
+  block_public_acls       = true
+  block_public_policy     = true
+  ignore_public_acls      = true
+  restrict_public_buckets = true
+}
+
+resource "aws_s3_bucket_ownership_controls" "s3_trail_logs_ownership_controls" {
+  bucket = aws_s3_bucket.trail_logs.id
+
+  rule {
+    object_ownership = "BucketOwnerEnforced"
+  }
+}
+
+
 resource "aws_s3_bucket_lifecycle_configuration" "trail_logs_lifecycle" {
   bucket = aws_s3_bucket.trail_logs.id
 
@@ -100,9 +116,8 @@ resource "aws_s3_bucket_lifecycle_configuration" "trail_logs_lifecycle" {
 
     filter {}
 
-    transition {
-      days          = 365
-      storage_class = "STANDARD_IA"
+    expiration {
+      days = 365
     }
 
     status = "Enabled"
@@ -111,9 +126,6 @@ resource "aws_s3_bucket_lifecycle_configuration" "trail_logs_lifecycle" {
 }
 
 
-# TODO 4. Bucket policy (data "aws_iam_policy_document" + aws_s3_bucket_policy,
-#         resource name `trail_logs` so the trail's depends_on above works).
-#         Four statements:
 data "aws_iam_policy_document" "trail_logs_policy" {
   statement {
     sid    = "AWSCloudTrailAclCheck"
@@ -203,30 +215,3 @@ resource "aws_s3_bucket_policy" "trail_logs_policy" {
   policy = data.aws_iam_policy_document.trail_logs_policy.json
 }
 
-#         a) "AWSCloudTrailAclCheck" - Allow, principal type "Service",
-#            identifiers ["cloudtrail.amazonaws.com"], action
-#            "s3:GetBucketAcl", resource = the bucket ARN.
-#            Condition StringEquals "aws:SourceArn" = local.trail_arn.
-#
-#         b) "AWSCloudTrailWrite" - Allow, same principal, action
-#            "s3:PutObject", resource =
-#            "${<bucket ARN>}/AWSLogs/${local.account_id}/*".
-#            Two conditions: StringEquals "s3:x-amz-acl" =
-#            "bucket-owner-full-control", and StringEquals
-#            "aws:SourceArn" = local.trail_arn.
-#
-#         c) "DenyInsecureTransport" - same as your state bucket.
-#
-#         d) "DenyLogDeletion" - Deny, principal "*", actions
-#            ["s3:DeleteObject", "s3:DeleteObjectVersion"], resource =
-#            "<bucket ARN>/*". Nobody - not even admin - can delete logs
-#            through the API. (The lifecycle rules still work: S3 expires
-#            objects itself, which a bucket policy doesn't block.)
-#
-#         Questions to answer in your PR description:
-#         - Why the aws:SourceArn condition on (a) and (b)? What could go
-#           wrong without it? (Hint: "confused deputy".)
-#         - With (d) in place, how would you delete this bucket if you
-#           ever needed to?
-#
-# When done: `terraform fmt && terraform validate`, then ask Claude to review.

@@ -148,13 +148,6 @@ resource "aws_cloudwatch_event_target" "security" {
 # Root should almost never sign in now (SSO is the daily login), so any root
 # console sign-in deserves an email.
 #
-# TODO 5. Write an aws_cloudwatch_event_rule named
-#         "${local.bootstrap_prefix}-root-signin" with an event_pattern (use
-#         jsonencode like above) that matches:
-#           - detail-type "AWS Console Sign In via CloudTrail"
-#           - detail.userIdentity.type "Root"
-#         and an aws_cloudwatch_event_target sending it to
-#         aws_sns_topic.security_alerts.
 resource "aws_cloudwatch_event_rule" "root_signin" {
   name        = "${local.bootstrap_prefix}-root-signin"
   description = "Alert on root console sign-in"

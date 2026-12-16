@@ -158,33 +158,6 @@ resource "aws_iam_role_policy" "infra_apply_guards" {
   policy = local.policy["infra-apply-guards"]
 }
 
-# -----------------------------------------------------------------------------
-# YOUR PART: state access for the apply role.
-# -----------------------------------------------------------------------------
-# Write policies/infra-apply-state.json.tftpl (it's an empty skeleton now, so
-# the plan fails until you fill it in). This is your PR #31 Q2 answer turned
-# into IAM. Use the template placeholders ${state_bucket} and ${state_key}.
-#
-# Three statements:
-#
-#   a) "StateObjectReadWrite" - Allow s3:GetObject, s3:PutObject on the main
-#      state key only. (ARN of an object: arn:aws:s3:::<bucket>/<key>)
-#
-#   b) "StateLock" - Allow s3:GetObject, s3:PutObject, s3:DeleteObject on the
-#      lock file. With use_lockfile, Terraform's lock is "<state key>.tflock".
-#
-#   c) "StateList" - Allow s3:ListBucket on the BUCKET ARN (not an object
-#      ARN), with a condition so it can only list the state key's path:
-#      StringLike "s3:prefix" = ["${state_key}*"]. Hint: think about why
-#      ListBucket uses the bucket ARN while a) and b) use object ARNs.
-#
-#   d) "DenyOtherStateAndBucketConfig" - the ADR-0009 §3 S3 row. Deny with
-#      "NotAction" (everything EXCEPT the 4 actions above) on the bucket ARN
-#      AND all its objects. So the role can never change the bucket's policy,
-#      versioning or lifecycle, or delete old state versions.
-#      Then ask yourself: does d) on its own stop the role from reading
-#      aws_resume/bootstrap/terraform.tfstate? (GetObject is in the
-#      NotAction list...) If not, what does? Answer in the PR.
 
 resource "aws_iam_role_policy" "infra_apply_state" {
   name   = "aws-resume-infra-apply-state"

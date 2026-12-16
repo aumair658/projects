@@ -30,7 +30,7 @@ resource "aws_cloudtrail" "main" {
   include_global_service_events = true # IAM, STS, CloudFront: logged in us-east-1
   enable_log_file_validation    = true
 
-  depends_on = [aws_s3_bucket_policy.trail_logs]
+  depends_on = [aws_s3_bucket_policy.trail_logs_policy]
 }
 
 # Finds resources shared outside the account (public buckets, roles
@@ -81,7 +81,7 @@ resource "aws_s3_bucket_lifecycle_configuration" "trail_logs_lifecycle" {
   bucket = aws_s3_bucket.trail_logs.id
 
   # Ensure versioning is enabled before applying noncurrent rules
-  depends_on = [aws_s3_bucket_versioning.trail_logs]
+  depends_on = [aws_s3_bucket_versioning.trail_logs_versioning]
 
   rule {
     id = "noncurrent-expiration"

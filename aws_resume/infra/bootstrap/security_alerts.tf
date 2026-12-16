@@ -156,8 +156,8 @@ resource "aws_cloudwatch_event_target" "security" {
 #         and an aws_cloudwatch_event_target sending it to
 #         aws_sns_topic.security_alerts.
 resource "aws_cloudwatch_event_rule" "root_signin" {
-  name          = "${local.bootstrap_prefix}-root-signin"
-  description   = "Alert on root console sign-in"
+  name        = "${local.bootstrap_prefix}-root-signin"
+  description = "Alert on root console sign-in"
   event_pattern = jsonencode({
     "detail-type" = ["AWS Console Sign In via CloudTrail"]
     "detail" = {

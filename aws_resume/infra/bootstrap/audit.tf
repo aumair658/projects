@@ -18,7 +18,7 @@ locals {
 # SSE-S3 instead of a KMS key: same reasoning as the state bucket (overview
 # §4.5) - $1/month for a key, and the logs hold no secrets. Log file
 # validation (signed digest files) is what makes tampering detectable.
-#tfsec:ignore:aws-cloudtrail-enable-at-rest-encryption
+#trivy:ignore:AWS-0015
 #tfsec:ignore:aws-cloudtrail-ensure-cloudwatch-integration
 resource "aws_cloudtrail" "main" {
   #checkov:skip=CKV_AWS_35:SSE-S3, a KMS key isn't worth $1/month for logs without secrets

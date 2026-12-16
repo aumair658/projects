@@ -12,9 +12,13 @@ or `aws-resume-tfstate-*`.
 |---|---|
 | `guardrails.tf` | $5/month budget (50/80/100% actual, 100% forecast), `EstimatedCharges` > $10 alarm → SNS email, `Project` cost allocation tag (second apply), Resource Group of everything tagged `Project=aws-resume` |
 | `state.tf` | Remote-state bucket for the main stack |
+| `audit.tf` | Multi-region CloudTrail trail (management events, log file validation) + its log bucket (logs can't be deleted through the API), IAM Access Analyzer |
+| `security_alerts.tf` | SNS email topic + EventBridge rules: trail tampering, IAM/OIDC changes, budget changes, edge guard (new distributions/web ACLs, Lambda permission/concurrency changes), root sign-in |
 
-Coming in later steps: CloudTrail + security alerts (2a-ii), the CI roles,
-permissions boundary and escalation tests (2b).
+Coming next: the CI roles, permissions boundary and escalation tests (2b).
+
+**After applying `security_alerts.tf`:** confirm the second subscription
+email (security alerts are a separate topic from billing alerts).
 
 ## One-time manual steps
 
